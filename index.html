@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Artist Portfolio — Prototype</title>
+  <meta name="description" content="Prototype artist portfolio for GitHub Pages (responsive, CSV‑driven)." />
+  <style>
+    :root{
+      --bg:#0b0c0f;/* dark neutral so the wireframe style doesn't imply final visuals */
+      --fg:#f5f7fb;
+      --muted:#a7adba;
+      --accent:#7aa2ff;
+      --card:#12141a;
+      --card-2:#161922;
+      --border:#222736;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0; height:100%}
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--fg); background:var(--bg);
+      line-height:1.55;
+    }
+
+    /* Page margin visible on larger screens only (per wireframe) */
+    .page{max-width:760px; margin:0 auto; padding:0 1rem}
+    @media(min-width:1100px){
+      body{background:#0b0c0f;}
+      .page{max-width:760px; padding:0 1rem}
+    }
+      .page{padding:0 2rem}
+    }
+
+    header{
+      position:sticky; top:0; z-index:30; backdrop-filter:saturate(1.2) blur(6px);
+      background:rgba(11,12,15,.7); border-bottom:1px solid var(--border);
+    }
+    .header-inner{
+      display:flex; align-items:center; gap:1rem; padding:.75rem 0;
+    }
+    .brand{font-weight:700; letter-spacing:.4px}
+    .tag{color:var(--muted); font-size:.95rem}
+    nav{margin-left:auto; display:flex; gap:.5rem; flex-wrap:wrap}
+    .btn{appearance:none; border:1px solid var(--border); background:var(--card);
+      color:var(--fg); padding:.55rem .8rem; border-radius:.6rem; cursor:pointer;
+      font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:.5rem}
+    .btn:hover{border-color:#2d3550}
+
+    main{padding:1.25rem 0 3rem}
+    section{margin:2rem 0}
+
+    /* About section layout */
+    .about{
+      display:grid; grid-template-columns:1fr; gap:1rem; align-items:start;
+      background:var(--card); border:1px solid var(--border); border-radius:1rem; padding:1rem;
+    }
+    .about h2{margin:.25rem 0 0}
+    .meta-actions{display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.75rem}
+    .headshot{width:100%; max-width:200px; border-radius:.8rem; border:1px solid var(--border)}
+    @media(min-width:850px){
+      .about{grid-template-columns:1fr}
+    }
+    }
+
+    /* Featured artworks grid */
+    .artworks{
+      display:grid; grid-template-columns:1fr; gap:1rem;
+    }
+    @media(min-width:680px){
+      .artworks{grid-template-columns:1fr}
+    }
+    }
+
+    .tile{background:var(--card); border:1px solid var(--border); border-radius:1rem; overflow:hidden}
+    .tile header{position:static; background:transparent; border:0}
+    .tile-inner{padding:1rem}
+    .thumb{
+      width:100%; aspect-ratio: 4/3; object-fit:cover; background:var(--card-2);
+      display:block; border-bottom:1px solid var(--border)
+    }
+    .title{font-size:1.05rem; font-weight:700; margin:.5rem 0 .25rem}
+    .desc{color:var(--muted); margin:0 0 .75rem}
+    .toggle{margin-top:.25rem}
+
+    /* Expanded gallery grid */
+    .gallery{display:none; padding:.5rem 1rem 1rem}
+    .gallery.open{display:grid; grid-template-columns: repeat(2, 1fr); gap:.5rem}
+    @media(min-width:820px){.gallery.open{grid-template-columns: repeat(3, 1fr)}}
+    .gallery img{width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:.5rem; border:1px solid var(--border); cursor:pointer}
+
+    /* Lightbox overlay */
+    .lightbox{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; padding:1.5rem; z-index:50}
+    .lightbox.open{display:flex}
+    .lightbox-content{position:relative; max-width:min(1200px, 95vw); max-height:85vh}
+    .lightbox img{display:block; max-width:100%; max-height:85vh; border-radius:.75rem;}
+    .lightbox .caption{margin-top:.6rem; color:#d7dbeb; text-align:center}
+    .close{position:absolute; top:-.8rem; right:-.8rem; background:var(--card-2); border:1px solid var(--border); border-radius:999px; width:40px; height:40px; display:grid; place-items:center; font-weight:900; cursor:pointer}
+
+    h2.section-title{font-size:1.4rem; margin:0 0 .75rem}
+    .muted{color:var(--muted)}
+    footer{margin-top:2rem; padding:1.5rem 0; color:var(--muted); border-top:1px solid var(--border)}
+    code.small{font-size:.85rem; background:var(--card); padding:.15rem .35rem; border-radius:.35rem; border:1px solid var(--border)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="page header-inner">
+      <div>
+        <div class="brand" id="site-name">Marcus Stevenson</div>
+        <div class="tag" id="site-tag">Artist • Designer • Etc.</div>
+      </div>
+      <nav aria-label="Primary">
+        <a class="btn" id="btn-download-cv" href="#" download>Download CV</a>
+        <a class="btn" id="btn-download-statement" href="#" download>Artist Statement</a>
+        <button class="btn" id="btn-copy-email" type="button" title="Copy email to clipboard">Contact Me</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- About me & my work -->
+    <section id="about">
+      <div class="about">
+        <img id="headshot" class="headshot" src="https://placehold.co/600x800/png" alt="Headshot placeholder" />
+        <div>
+          <h2>About me & my work</h2>
+          <p id="bio">This is placeholder text for your biography paragraph. Keep it to ~150–250 words for this prototype. The final site will load this text and other metadata from CSV files so it’s easy to update without editing HTML.</p>
+          <div class="meta-actions muted">
+            <span>CV and Artist Statement buttons will download PDFs. “Contact Me” copies your email address to the clipboard.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Artworks -->
+    <section id="works">
+      <h2 class="section-title">Featured Artworks</h2>
+      <div class="artworks" id="artworks"></div>
+    </section>
+
+    <footer class="page">
+      <div>
+        <div>Built as a CSV‑driven static prototype for GitHub Pages. Replace placeholders with your own files.</div>
+        <div class="muted" style="margin-top:.25rem">Data sources: <code class="small">/data/site.csv</code> and <code class="small">/data/artworks.csv</code></div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Lightbox overlay (enlarged image) -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged image">
+    <div class="lightbox-content">
+      <button class="close" id="lightbox-close" aria-label="Close">✕</button>
+      <img id="lightbox-img" alt="Enlarged artwork" />
+      <div class="caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script>
+  // --- CSV helpers (no external libs) ---
+  function parseCSV(text){
+    // Simple CSV parser that supports quoted fields and commas within quotes
+    const rows=[]; let i=0, field='', row=[], inQuotes=false;
+    while(i<text.length){
+      const c=text[i];
+      if(c=='"'){
+        if(inQuotes && text[i+1]=='"'){ field+='"'; i++; }
+        else { inQuotes = !inQuotes; }
+      } else if(c===',' && !inQuotes){ row.push(field.trim()); field=''; }
+      else if((c=='\n' || c=='\r') && !inQuotes){ if(field!=='' || row.length){ row.push(field.trim()); rows.push(row); row=[]; field=''; }
+        // consume \r\n sequence
+        if(c=='\r' && text[i+1]=='\n') i++; }
+      else { field+=c; }
+      i++;
+    }
+    if(field!=='' || row.length){ row.push(field.trim()); rows.push(row); }
+    // header -> objects
+    if(!rows.length) return [];
+    const [header,...body]=rows; return body.filter(r=>r.length && r.some(v=>v!=='')).map(r=>{
+      const obj={}; header.forEach((h,idx)=>{ obj[h.trim()] = (r[idx]||'').trim(); }); return obj;
+    });
+  }
+
+  // --- Load CSV files and hydrate UI ---
+  async function loadCSV(path){
+    const res = await fetch(path, {cache:'no-store'});
+    if(!res.ok) throw new Error('Failed to load '+path);
+    const text = await res.text();
+    return parseCSV(text);
+  }
+
+  function createTile(item){
+    const tile=document.createElement('article'); tile.className='tile';
+    const thumbURL=item.thumbnail_url || 'https://placehold.co/800x600/png';
+    const alt=item.thumb_alt || (item.title?('Thumbnail for '+item.title):'Artwork thumbnail');
+    const headerImg = document.createElement('img'); headerImg.className='thumb'; headerImg.src=thumbURL; headerImg.alt=alt;
+
+    const inner=document.createElement('div'); inner.className='tile-inner';
+    const title=document.createElement('div'); title.className='title'; title.textContent=item.title || 'Untitled';
+    const desc=document.createElement('p'); desc.className='desc'; desc.textContent=item.description || 'Short description of the artwork.';
+
+    const toggle=document.createElement('button'); toggle.className='btn toggle'; toggle.type='button'; toggle.textContent='Show images';
+
+    const gallery=document.createElement('div'); gallery.className='gallery';
+
+    // Build gallery from semicolon-separated list
+    const images=(item.images||'').split(';').map(s=>s.trim()).filter(Boolean);
+    const imageTitles=(item.image_titles||'').split(';').map(s=>s.trim());
+
+    images.forEach((url,idx)=>{
+      const img=document.createElement('img');
+      img.src=url || 'https://placehold.co/1024/png';
+      img.alt=(imageTitles[idx]||item.title||'Artwork image');
+      img.loading='lazy';
+      img.addEventListener('click',()=>openLightbox(url, img.alt));
+      gallery.appendChild(img);
+    });
+
+    toggle.addEventListener('click',()=>{
+      const isOpen=gallery.classList.toggle('open');
+      toggle.textContent = isOpen ? 'Hide images' : 'Show images';
+    });
+
+    tile.appendChild(headerImg);
+    inner.appendChild(title); inner.appendChild(desc); inner.appendChild(toggle);
+    tile.appendChild(inner); tile.appendChild(gallery);
+    return tile;
+  }
+
+  function openLightbox(url, caption){
+    const lb=document.getElementById('lightbox');
+    document.getElementById('lightbox-img').src=url || '';
+    document.getElementById('lightbox-caption').textContent=caption||'';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden','false');
+  }
+  function closeLightbox(){
+    const lb=document.getElementById('lightbox');
+    lb.classList.remove('open'); lb.setAttribute('aria-hidden','true');
+    document.getElementById('lightbox-img').src='';
+    document.getElementById('lightbox-caption').textContent='';
+  }
+
+  // Wire up global events
+  document.getElementById('lightbox').addEventListener('click',(e)=>{
+    if(e.target.id==='lightbox' ) closeLightbox();
+  });
+  document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeLightbox(); });
+
+  // Clipboard button
+  document.getElementById('btn-copy-email').addEventListener('click', async ()=>{
+    try{
+      const email = document.getElementById('btn-copy-email').dataset.email || 'you@example.com';
+      await navigator.clipboard.writeText(email);
+      const btn = document.getElementById('btn-copy-email');
+      const prev = btn.textContent; btn.textContent='Copied!';
+      setTimeout(()=>btn.textContent=prev, 1200);
+    }catch(err){ alert('Could not copy email to clipboard.'); }
+  });
+
+  // Boot: load CSV data and fill the page
+  (async function init(){
+    try{
+      const [siteRows, artworkRows] = await Promise.all([
+        loadCSV('./data/site.csv').catch(()=>[]),
+        loadCSV('./data/artworks.csv').catch(()=>[])
+      ]);
+
+      // SITE CONFIG
+      const site = siteRows.reduce((acc,row)=>{ acc[row.key]=row.value; return acc; },{});
+      if(site.name) document.getElementById('site-name').textContent = site.name;
+      if(site.tagline) document.getElementById('site-tag').textContent = site.tagline;
+      if(site.bio) document.getElementById('bio').textContent = site.bio;
+      if(site.email) document.getElementById('btn-copy-email').dataset.email = site.email;
+      if(site.cv_url) document.getElementById('btn-download-cv').href = site.cv_url;
+      if(site.statement_url) document.getElementById('btn-download-statement').href = site.statement_url;
+      if(site.headshot_url) document.getElementById('headshot').src = site.headshot_url;
+
+      // ARTWORKS
+      const container=document.getElementById('artworks');
+      if(!artworkRows.length){
+        const empty=document.createElement('p'); empty.className='muted';
+        empty.textContent='No artworks found. Add rows to data/artworks.csv'; container.appendChild(empty);
+      } else {
+        artworkRows
+          .filter(r => (r.featured||'true').toLowerCase() !== 'false')
+          .forEach(item => container.appendChild(createTile(item)));
+      }
+    } catch(err){
+      console.error(err);
+      const container=document.getElementById('artworks');
+      const p=document.createElement('p'); p.className='muted';
+      p.textContent='There was a problem loading CSV data.'; container.appendChild(p);
+    }
+  })();
+  </script>
+</body>
+</html>
